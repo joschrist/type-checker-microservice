@@ -32,6 +32,11 @@ def clean(text):
     return text.strip().lower()
 
 
+def shorten(text, limit=300):  # pragma: no cover
+    """Cut long text so it fits on the screen."""
+    return text if len(text) <= limit else text[:limit] + " ..."
+
+
 def check_type(submitted, vaild_types):
     """Return True if submitted matches one of valid_types, ignoring case and stray spaces."""
     wanted = clean(submitted)
@@ -91,14 +96,16 @@ def main(): # pragma: no cover
             if socket.poll(500) == 0:
                 continue
             message = socket.recv_string()
+            print("REQUEST  received: " + shorten(message))
             reply = reply_for_message(message)
             socket.send_string(json.dumps(reply))
-            print("Sent a reply: " + reply["status"] + ", code = " + reply["code"])            
+            print("RESPONSE sent:     " + shorten(json.dumps(reply)))
+            print()            
     except KeyboardInterrupt:
         print("Type Checker microservice stopped.")
     finally:
         socket.close()
         context.term()
 
-if __name__ == "__main__": # pragma: no cover
+if __name__ == "__main__": # pragma: no
     main()
